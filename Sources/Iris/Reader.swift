@@ -11,7 +11,8 @@ final class Reader: ObservableObject {
     weak var pdf: PDFView?
     weak var flow: FlowPage?
     @Published var reflow = false
-    @Published var background = Reader.savedBackground
+    @Published var background = Reader.savedColor("background", default: 0xFFFFFF)
+    @Published var textColor = Reader.savedColor("text", default: 0)
 
     func toggleReflow() {
         guard let book, book.pathExtension.lowercased() == "pdf" else { return }
@@ -77,6 +78,12 @@ final class Reader: ObservableObject {
                 if book.pathExtension.lowercased() == "pdf" {
                     commands.append(Row(title: reflow ? "Show Original PDF" : "Read PDF by Screen",
                                         icon: "doc", detail: "⌘R") { self.toggleReflow() })
+                }
+            }
+            commands += Self.themes.map { theme in
+                Row(title: "Theme: " + theme.name, icon: "circle.lefthalf.filled",
+                    detail: background == theme.background && textColor == theme.text ? "✓" : "") {
+                    self.setColors(theme.background, text: theme.text)
                 }
             }
             commands.append(Row(title: "Background Color…", icon: "paintpalette") { self.pickBackground() })

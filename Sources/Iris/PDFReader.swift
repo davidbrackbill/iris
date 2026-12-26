@@ -4,6 +4,7 @@ import PDFKit
 struct Paper: NSViewRepresentable {
     let reader: Reader
     let url: URL
+    let night: Bool
 
     func makeNSView(context: Context) -> PDFView {
         let view = PDFView()
@@ -19,6 +20,7 @@ struct Paper: NSViewRepresentable {
                                                name: .PDFViewPageChanged, object: view)
         NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Position.selected),
                                                name: .PDFViewSelectionChanged, object: view)
+        context.coordinator.surround = view.backgroundColor
         reader.pdf = view
         if view.document == nil {
             Task { @MainActor in reader.error = "Couldn’t read this PDF." }
@@ -27,6 +29,7 @@ struct Paper: NSViewRepresentable {
     }
     @MainActor final class Position: NSObject {
         private var pending: Task<Void, Never>?
+        var surround = NSColor.white
         @objc func selected(_ note: Notification) {
             pending?.cancel()
             guard let view = note.object as? PDFView else { return }
@@ -48,5 +51,8 @@ struct Paper: NSViewRepresentable {
         }
     }
     func makeCoordinator() -> Position { Position() }
-    func updateNSView(_ view: PDFView, context: Context) {}
+    // At night the area around the page must start white too, or inverting would light it up.
+    func updateNSView(_ view: PDFView, context: Context) {
+        view.backgroundColor = night ? .white : context.coordinator.surround
+    }
 }

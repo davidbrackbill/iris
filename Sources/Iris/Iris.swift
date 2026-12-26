@@ -13,7 +13,7 @@ struct Iris: App {
                         if reader.reflow {
                             FlowReader(reader: reader, url: url).id(url)
                         } else {
-                            Paper(reader: reader, url: url).id(url)
+                            Paper(reader: reader, url: url, night: reader.isNight).id(url)
                         }
                     } else if Bundle.main.url(forResource: "view", withExtension: "js", subdirectory: "web/foliate-js") != nil {
                         Ebook(reader: reader, url: url).id(url)
@@ -30,7 +30,7 @@ struct Iris: App {
             }
             .id(reader.revision)
             .overlay {
-                if reader.book != nil { Tint(color: reader.background).ignoresSafeArea() }
+                if reader.book != nil { PageColors(background: reader.background, text: reader.textColor).ignoresSafeArea() }
             }
             .frame(minWidth: 520, maxWidth: .infinity, minHeight: 380, maxHeight: .infinity)
             .background(WindowHook(reader: reader))
@@ -49,7 +49,7 @@ struct Iris: App {
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: NSColorPanel.colorDidChangeNotification)) { _ in
-                reader.setBackground(NSColorPanel.shared.color)
+                reader.setColors(NSColorPanel.shared.color, text: NSColor(hex: 0))
             }
             .onOpenURL { url in if url.isFileURL { reader.open(url) } }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in reader.save() }

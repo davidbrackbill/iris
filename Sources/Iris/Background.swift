@@ -1,30 +1,75 @@
 import SwiftUI
 
+extension NSColor {
+    convenience init(hex: Int) {
+        self.init(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255,
+                  blue: CGFloat(hex & 255) / 255, alpha: 1)
+    }
+}
+
 extension Reader {
-    static var savedBackground: NSColor {
-        guard let c = UserDefaults.standard.array(forKey: "background") as? [Double], c.count == 3 else { return .white }
+    static let themes: [(name: String, background: NSColor, text: NSColor)] = [
+        ("Paper", NSColor(hex: 0xF8F1E3), NSColor(hex: 0)),
+        ("Soft Paper", NSColor(hex: 0xE8E2D6), NSColor(hex: 0)),
+        ("Night", NSColor(hex: 0x121212), NSColor(hex: 0xE6E6E6)),
+        ("Crisp Night", NSColor(hex: 0), NSColor(hex: 0xE8E8E8)),
+    ]
+
+    static func savedColor(_ key: String, default fallback: Int) -> NSColor {
+        guard let c = UserDefaults.standard.array(forKey: key) as? [Double], c.count == 3 else { return NSColor(hex: fallback) }
         return NSColor(srgbRed: c[0], green: c[1], blue: c[2], alpha: 1)
     }
 
+    var isNight: Bool { textColor.redComponent > background.redComponent }
+
+    func setColors(_ background: NSColor, text: NSColor) {
+        guard let paper = background.usingColorSpace(.sRGB), let ink = text.usingColorSpace(.sRGB) else { return }
+        self.background = paper
+        textColor = ink
+        for (key, c) in [("background", paper), ("text", ink)] {
+            UserDefaults.standard.set([c.redComponent, c.greenComponent, c.blueComponent].map(Double.init), forKey: key)
+        }
+    }
+
+    // The wheel picks a light page with black text, so it starts from white after a night theme.
     func pickBackground() {
         let picker = NSColorPanel.shared
         picker.showsAlpha = false
         picker.mode = .wheel
-        picker.color = background
+        picker.color = isNight ? .white : background
         picker.makeKeyAndOrderFront(nil)
-    }
-
-    func setBackground(_ color: NSColor) {
-        guard let c = color.usingColorSpace(.sRGB) else { return }
-        background = c
-        UserDefaults.standard.set([c.redComponent, c.greenComponent, c.blueComponent].map(Double.init),
-                                  forKey: "background")
     }
 }
 
-// Multiplies a color over the page: white paper takes the color, black ink stays black.
-struct Tint: NSViewRepresentable {
+// Blends over the page so that white paper becomes `background` and black ink becomes `text`.
+struct PageColors: View {
+    let background: NSColor
+    let text: NSColor
+
+    var body: some View {
+        ZStack {
+            if text.redComponent > background.redComponent {
+                // Invert, scale to the distance between the two colors, then lift to the background.
+                Blend(color: .white, filter: "differenceBlendMode")
+                Blend(color: scale, filter: "multiplyBlendMode")
+                Blend(color: background, filter: "screenBlendMode")
+            } else {
+                Blend(color: background, filter: "multiplyBlendMode")
+            }
+        }.allowsHitTesting(false)
+    }
+
+    private var scale: NSColor {
+        func channel(_ t: CGFloat, _ b: CGFloat) -> CGFloat { (t - b) / (1 - b) }
+        return NSColor(srgbRed: channel(text.redComponent, background.redComponent),
+                       green: channel(text.greenComponent, background.greenComponent),
+                       blue: channel(text.blueComponent, background.blueComponent), alpha: 1)
+    }
+}
+
+private struct Blend: NSViewRepresentable {
     let color: NSColor
+    let filter: String
 
     final class Overlay: NSView {
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -33,7 +78,7 @@ struct Tint: NSViewRepresentable {
     func makeNSView(context: Context) -> Overlay {
         let view = Overlay()
         view.wantsLayer = true
-        view.layer?.compositingFilter = "multiplyBlendMode"
+        view.layer?.compositingFilter = filter
         return view
     }
 
