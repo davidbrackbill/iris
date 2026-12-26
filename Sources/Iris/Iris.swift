@@ -77,6 +77,7 @@ struct Iris: App {
                 Button("Toggle File Drawer") { reader.toggle(.files) }.keyboardShortcut("[")
                 Button("Command Palette") { reader.toggle(.palette) }.keyboardShortcut("k")
                 Button("Table of Contents") { reader.toggle(.contents) }.keyboardShortcut("]").disabled(reader.book == nil)
+                Button("Theme Picker") { reader.toggle(.themes) }.keyboardShortcut("t")
                 Button("Command Palette…") { reader.toggle(.palette) }.keyboardShortcut("p")
             }
         }

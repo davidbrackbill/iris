@@ -80,7 +80,7 @@ final class Reader: ObservableObject {
                                         icon: "doc", detail: "⌘R") { self.toggleReflow() })
                 }
             }
-            commands.append(Row(title: "Theme…", icon: "paintpalette") { self.toggle(.themes) })
+            commands.append(Row(title: "Theme…", icon: "paintpalette", detail: "⌘T") { self.toggle(.themes) })
             commands.append(Row(title: "Open Book…", icon: "book", detail: "⌘O") { self.importing = true })
             commands.append(Row(title: "File Drawer", icon: "sidebar.left", detail: "⌘[") { self.toggle(.files) })
             return commands.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
