@@ -7,6 +7,7 @@ struct Browser: View {
         switch reader.panel {
         case .search: return reader.searchStatus.isEmpty ? "Type to search this book" : reader.searchStatus
         case .palette: return "No matching commands"
+        case .themes: return "No matching themes"
         case .contents: return "No table of contents"
         case .recent: return "No recent books"
         default: return "No books or folders"
@@ -15,13 +16,14 @@ struct Browser: View {
 
     var body: some View {
         let search = reader.panel == .search
-        let palette = reader.panel == .palette
+        let themes = reader.panel == .themes
+        let palette = reader.panel == .palette || themes
         let items = reader.rows
         VStack(spacing: 0) {
             HStack {
                 if palette || search {
                     Image(systemName: "magnifyingglass")
-                    TextField(search ? "Find in book…" : "Search commands…", text: $reader.query)
+                    TextField(search ? "Find in book…" : themes ? "Search themes…" : "Search commands…", text: $reader.query)
                         .textFieldStyle(.plain).focused($focused).font(.title3)
                         .onAppear { focused = true }
                 } else if reader.panel != .files {
@@ -76,7 +78,7 @@ struct Browser: View {
                 } else if reader.panel == .contents {
                     Text("h l  Parents    j k  Move    ↩  Open").font(.caption)
                 } else {
-                    Text(palette ? "↑ ↓  Select    ↩  Run" : "h  Parent    j k  Move    l  Open").font(.caption)
+                    Text(palette ? "↑ ↓  Select    ↩  " + (themes ? "Apply" : "Run") : "h  Parent    j k  Move    l  Open").font(.caption)
                 }
                 if !search { Spacer() }
                 if reader.panel == .files { Button("Browse…") { reader.panel = nil; reader.importing = true } }

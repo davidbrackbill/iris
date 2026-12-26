@@ -21,6 +21,20 @@ extension Reader {
         return NSColor(srgbRed: c[0], green: c[1], blue: c[2], alpha: 1)
     }
 
+    func isCurrent(_ theme: (name: String, background: NSColor, text: NSColor)) -> Bool {
+        background == theme.background && textColor == theme.text
+    }
+
+    var themeRows: [Row] {
+        var rows = Self.themes.map { theme in
+            Row(title: theme.name, icon: "circle.lefthalf.filled", detail: isCurrent(theme) ? "✓" : "") {
+                self.setColors(theme.background, text: theme.text)
+            }
+        }
+        rows.append(Row(title: "Custom Color…", icon: "paintpalette") { self.pickBackground() })
+        return rows.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
+    }
+
     var isNight: Bool { textColor.redComponent > background.redComponent }
 
     func setColors(_ background: NSColor, text: NSColor) {

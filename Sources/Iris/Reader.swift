@@ -24,8 +24,8 @@ final class Reader: ObservableObject {
 
     weak var window: NSWindow?
     enum Panel {
-        case files, palette, contents, recent, search
-        var isPicker: Bool { self == .palette || self == .search }
+        case files, palette, contents, recent, search, themes
+        var isPicker: Bool { self == .palette || self == .search || self == .themes }
     }
     @Published var panel: Panel? {
         didSet {
@@ -80,16 +80,11 @@ final class Reader: ObservableObject {
                                         icon: "doc", detail: "⌘R") { self.toggleReflow() })
                 }
             }
-            commands += Self.themes.map { theme in
-                Row(title: "Theme: " + theme.name, icon: "circle.lefthalf.filled",
-                    detail: background == theme.background && textColor == theme.text ? "✓" : "") {
-                    self.setColors(theme.background, text: theme.text)
-                }
-            }
-            commands.append(Row(title: "Background Color…", icon: "paintpalette") { self.pickBackground() })
+            commands.append(Row(title: "Theme…", icon: "paintpalette") { self.toggle(.themes) })
             commands.append(Row(title: "Open Book…", icon: "book", detail: "⌘O") { self.importing = true })
             commands.append(Row(title: "File Drawer", icon: "sidebar.left", detail: "⌘[") { self.toggle(.files) })
             return commands.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
+        case .themes: return themeRows
         case .contents:
             return chapters.enumerated().map { i, chapter in
                 Row(title: chapter.title, icon: "bookmark", depth: chapter.depth) {
@@ -142,6 +137,7 @@ final class Reader: ObservableObject {
                 return doc.index(for: target) <= page
             } ?? 0
         }
+        if target == .themes { index = Self.themes.firstIndex(where: isCurrent) ?? 0 }
         panel = target
     }
 
