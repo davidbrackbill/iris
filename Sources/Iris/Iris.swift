@@ -29,6 +29,9 @@ struct Iris: App {
                 }
             }
             .id(reader.revision)
+            .overlay {
+                if reader.book != nil { Tint(color: reader.background).ignoresSafeArea() }
+            }
             .frame(minWidth: 520, maxWidth: .infinity, minHeight: 380, maxHeight: .infinity)
             .background(WindowHook(reader: reader))
             .ignoresSafeArea(.container, edges: .top)
@@ -44,6 +47,9 @@ struct Iris: App {
                         }
                     }
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSColorPanel.colorDidChangeNotification)) { _ in
+                reader.setBackground(NSColorPanel.shared.color)
             }
             .onOpenURL { url in if url.isFileURL { reader.open(url) } }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in reader.save() }

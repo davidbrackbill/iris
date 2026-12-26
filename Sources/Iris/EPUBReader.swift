@@ -26,6 +26,7 @@ struct Ebook: NSViewRepresentable {
         config.setURLSchemeHandler(context.coordinator, forURLScheme: "reader")
         let view = BookWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
+        view.appearance = NSAppearance(named: .aqua) // light paper, so the background color shows in Dark Mode
         reader.web = view
         view.load(URLRequest(url: BookScheme.page))
         return view

@@ -11,6 +11,7 @@ final class Reader: ObservableObject {
     weak var pdf: PDFView?
     weak var flow: FlowPage?
     @Published var reflow = false
+    @Published var background = Reader.savedBackground
 
     func toggleReflow() {
         guard let book, book.pathExtension.lowercased() == "pdf" else { return }
@@ -78,6 +79,7 @@ final class Reader: ObservableObject {
                                         icon: "doc", detail: "⌘R") { self.toggleReflow() })
                 }
             }
+            commands.append(Row(title: "Background Color…", icon: "paintpalette") { self.pickBackground() })
             commands.append(Row(title: "Open Book…", icon: "book", detail: "⌘O") { self.importing = true })
             commands.append(Row(title: "File Drawer", icon: "sidebar.left", detail: "⌘[") { self.toggle(.files) })
             return commands.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
