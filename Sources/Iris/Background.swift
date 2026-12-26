@@ -35,7 +35,8 @@ extension Reader {
                 self.setColors(theme.background, text: theme.text)
             }
         }
-        rows.append(Row(title: "Custom Color…", icon: "paintpalette") { self.pickBackground() })
+        rows.append(Row(title: "Custom Color…", icon: "paintpalette",
+                        detail: Self.themes.contains(where: isCurrent) ? "" : "✓") { self.pickBackground() })
         return rows.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
     }
 

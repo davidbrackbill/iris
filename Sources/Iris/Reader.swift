@@ -137,7 +137,7 @@ final class Reader: ObservableObject {
                 return doc.index(for: target) <= page
             } ?? 0
         }
-        if target == .themes { index = Self.themes.firstIndex(where: isCurrent) ?? 0 }
+        if target == .themes { index = Self.themes.firstIndex(where: isCurrent) ?? Self.themes.count }
         panel = target
     }
 
