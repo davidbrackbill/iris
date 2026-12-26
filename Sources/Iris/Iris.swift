@@ -49,7 +49,7 @@ struct Iris: App {
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: NSColorPanel.colorDidChangeNotification)) { _ in
-                reader.setColors(NSColorPanel.shared.color, text: NSColor(hex: 0))
+                reader.setColors(NSColorPanel.shared.color, text: reader.textColor)
             }
             .onOpenURL { url in if url.isFileURL { reader.open(url) } }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in reader.save() }

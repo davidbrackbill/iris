@@ -7,6 +7,10 @@ extension NSColor {
     }
 }
 
+extension NSColor {
+    var luminance: CGFloat { 0.21 * redComponent + 0.72 * greenComponent + 0.07 * blueComponent }
+}
+
 extension Reader {
     static let themes: [(name: String, background: NSColor, text: NSColor)] = [
         ("White", NSColor(hex: 0xFFFFFF), NSColor(hex: 0)),
@@ -35,7 +39,7 @@ extension Reader {
         return rows.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
     }
 
-    var isNight: Bool { textColor.redComponent > background.redComponent }
+    var isNight: Bool { textColor.luminance > background.luminance }
 
     func setColors(_ background: NSColor, text: NSColor) {
         guard let paper = background.usingColorSpace(.sRGB), let ink = text.usingColorSpace(.sRGB) else { return }
@@ -46,12 +50,12 @@ extension Reader {
         }
     }
 
-    // The wheel picks a light page with black text, so it starts from white after a night theme.
+    // The wheel starts on the current background and keeps the current text color.
     func pickBackground() {
         let picker = NSColorPanel.shared
         picker.showsAlpha = false
         picker.mode = .wheel
-        picker.color = isNight ? .white : background
+        picker.color = background
         picker.makeKeyAndOrderFront(nil)
     }
 }
@@ -63,7 +67,7 @@ struct PageColors: View {
 
     var body: some View {
         ZStack {
-            if text.redComponent > background.redComponent {
+            if text.luminance > background.luminance {
                 // Invert, scale to the distance between the two colors, then lift to the background.
                 Blend(color: .white, filter: "differenceBlendMode")
                 Blend(color: scale, filter: "multiplyBlendMode")
@@ -75,7 +79,7 @@ struct PageColors: View {
     }
 
     private var scale: NSColor {
-        func channel(_ t: CGFloat, _ b: CGFloat) -> CGFloat { (t - b) / (1 - b) }
+        func channel(_ t: CGFloat, _ b: CGFloat) -> CGFloat { t > b ? (t - b) / (1 - b) : 0 }
         return NSColor(srgbRed: channel(text.redComponent, background.redComponent),
                        green: channel(text.greenComponent, background.greenComponent),
                        blue: channel(text.blueComponent, background.blueComponent), alpha: 1)
