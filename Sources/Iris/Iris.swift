@@ -13,7 +13,7 @@ struct Iris: App {
                         if reader.reflow {
                             FlowReader(reader: reader, url: url).id(url)
                         } else {
-                            Paper(reader: reader, url: url).id(url)
+                            Paper(reader: reader, url: url, night: reader.isNight).id(url)
                         }
                     } else if Bundle.main.url(forResource: "view", withExtension: "js", subdirectory: "web/foliate-js") != nil {
                         Ebook(reader: reader, url: url).id(url)
@@ -29,6 +29,9 @@ struct Iris: App {
                 }
             }
             .id(reader.revision)
+            .overlay {
+                if reader.book != nil { PageColors(background: reader.background, text: reader.textColor).ignoresSafeArea() }
+            }
             .frame(minWidth: 520, maxWidth: .infinity, minHeight: 380, maxHeight: .infinity)
             .background(WindowHook(reader: reader))
             .ignoresSafeArea(.container, edges: .top)
@@ -44,6 +47,9 @@ struct Iris: App {
                         }
                     }
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSColorPanel.colorDidChangeNotification)) { _ in
+                reader.setColors(NSColorPanel.shared.color, text: reader.textColor)
             }
             .onOpenURL { url in if url.isFileURL { reader.open(url) } }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in reader.save() }
@@ -71,6 +77,7 @@ struct Iris: App {
                 Button("Toggle File Drawer") { reader.toggle(.files) }.keyboardShortcut("[")
                 Button("Command Palette") { reader.toggle(.palette) }.keyboardShortcut("k")
                 Button("Table of Contents") { reader.toggle(.contents) }.keyboardShortcut("]").disabled(reader.book == nil)
+                Button("Theme Picker") { reader.toggle(.themes) }.keyboardShortcut("t")
                 Button("Command Palette…") { reader.toggle(.palette) }.keyboardShortcut("p")
             }
         }

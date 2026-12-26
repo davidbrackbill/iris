@@ -11,6 +11,8 @@ final class Reader: ObservableObject {
     weak var pdf: PDFView?
     weak var flow: FlowPage?
     @Published var reflow = false
+    @Published var background = Reader.savedColor("background", default: 0xFFFFFF)
+    @Published var textColor = Reader.savedColor("text", default: 0)
 
     func toggleReflow() {
         guard let book, book.pathExtension.lowercased() == "pdf" else { return }
@@ -22,8 +24,8 @@ final class Reader: ObservableObject {
 
     weak var window: NSWindow?
     enum Panel {
-        case files, palette, contents, recent, search
-        var isPicker: Bool { self == .palette || self == .search }
+        case files, palette, contents, recent, search, themes
+        var isPicker: Bool { self == .palette || self == .search || self == .themes }
     }
     @Published var panel: Panel? {
         didSet {
@@ -78,9 +80,11 @@ final class Reader: ObservableObject {
                                         icon: "doc", detail: "⌘R") { self.toggleReflow() })
                 }
             }
+            commands.append(Row(title: "Theme…", icon: "paintpalette", detail: "⌘T") { self.toggle(.themes) })
             commands.append(Row(title: "Open Book…", icon: "book", detail: "⌘O") { self.importing = true })
             commands.append(Row(title: "File Drawer", icon: "sidebar.left", detail: "⌘[") { self.toggle(.files) })
             return commands.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
+        case .themes: return themeRows
         case .contents:
             return chapters.enumerated().map { i, chapter in
                 Row(title: chapter.title, icon: "bookmark", depth: chapter.depth) {
@@ -133,6 +137,7 @@ final class Reader: ObservableObject {
                 return doc.index(for: target) <= page
             } ?? 0
         }
+        if target == .themes { index = Self.themes.firstIndex(where: isCurrent) ?? Self.themes.count }
         panel = target
     }
 
