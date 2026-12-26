@@ -9,6 +9,7 @@ extension NSColor {
 
 extension Reader {
     static let themes: [(name: String, background: NSColor, text: NSColor)] = [
+        ("White", NSColor(hex: 0xFFFFFF), NSColor(hex: 0)),
         ("Paper", NSColor(hex: 0xF8F1E3), NSColor(hex: 0)),
         ("Soft Paper", NSColor(hex: 0xE8E2D6), NSColor(hex: 0)),
         ("Night", NSColor(hex: 0x121212), NSColor(hex: 0xE6E6E6)),
